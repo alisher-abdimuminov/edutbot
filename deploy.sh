@@ -12,20 +12,14 @@ if [ "$(id -u)" -eq 0 ]; then SUDO=""; else SUDO="sudo"; fi
 echo "==> Papka: $APP_DIR, foydalanuvchi: $RUN_USER"
 cd "$APP_DIR"
 
-# 1. Git repo bo'lsa, oxirgi kodni olish
-if [ -d .git ] && git remote get-url origin >/dev/null 2>&1; then
-    echo "==> git pull"
-    git pull --ff-only
-fi
-
-# 2. Kerakli paketlar
+# 1. Kerakli paketlar
 if ! command -v curl >/dev/null 2>&1; then
     echo "==> curl o'rnatilmoqda"
     $SUDO apt-get update -y
     $SUDO apt-get install -y curl
 fi
 
-# 3. uv o'rnatish
+# 2. uv o'rnatish
 export PATH="$HOME/.local/bin:$PATH"
 if ! command -v uv >/dev/null 2>&1; then
     echo "==> uv o'rnatilmoqda"
@@ -34,7 +28,7 @@ fi
 UV_BIN="$(command -v uv)"
 echo "==> uv: $UV_BIN ($("$UV_BIN" --version))"
 
-# 4. .env tekshirish
+# 3. .env tekshirish
 if [ ! -f .env ]; then
     cp .env.example .env
     echo "!! .env yaratildi. BOT_TOKEN va ADMINS ni to'ldiring:  nano $APP_DIR/.env"
@@ -47,11 +41,11 @@ if grep -q "your-token" .env; then
 fi
 chmod 600 .env
 
-# 5. Bog'liqliklarni o'rnatish (Python ham kerak bo'lsa uv o'zi yuklaydi)
+# 4. Bog'liqliklarni o'rnatish (Python ham kerak bo'lsa uv o'zi yuklaydi)
 echo "==> uv sync"
 "$UV_BIN" sync --frozen --no-dev
 
-# 6. systemd xizmati
+# 5. systemd xizmati
 echo "==> systemd xizmati yozilmoqda: /etc/systemd/system/$SERVICE.service"
 $SUDO tee "/etc/systemd/system/$SERVICE.service" >/dev/null <<EOF
 [Unit]
